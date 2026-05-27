@@ -1,0 +1,20 @@
+name: Mirror from GNU Savannah
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Mirror repository
+        run: |
+          git clone --mirror https://git.savannah.gnu.org/git/config.git repo
+          cd repo
+          git remote add github https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          git push github --force --all
+          git push github --force --tags
